@@ -1,9 +1,10 @@
 import React from "react";
-import { View, StyleSheet, ScrollView } from "react-native";
+import { View, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useQuery } from "@tanstack/react-query";
 
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -11,9 +12,22 @@ import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
+import { getApiUrl, apiRequest } from "@/lib/query-client";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, "Results">;
 type ResultsRouteProp = RouteProp<RootStackParamList, "Results">;
+
+interface AnalysisData {
+  high_priority: string[];
+  medium_priority: string[];
+  low_priority: string[];
+  missing_but_important: string[];
+  pyqs: {
+    question: string;
+    options: string[];
+    answer: string;
+  }[];
+}
 
 interface BulletPointProps {
   text: string;
@@ -95,9 +109,51 @@ export default function ResultsScreen() {
   const { theme } = useTheme();
   const { topic } = route.params;
 
+  const { data, isLoading, isError } = useQuery<AnalysisData>({
+    queryKey: ["/api/analyse", topic],
+    queryFn: async () => {
+      const response = await apiRequest("POST", "/api/analyse", { topic });
+      return response.json();
+    },
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+
   const handleTryAnother = () => {
     navigation.navigate("Home");
   };
+
+  if (isLoading) {
+    return (
+      <ThemedView style={styles.container}>
+        <View style={[styles.loadingContainer, { paddingTop: headerHeight + Spacing.xl }]}>
+          <ActivityIndicator size="large" color={theme.primary} />
+          <ThemedText type="body" style={styles.loadingText}>
+            Analyzing "{topic}" for Prelims...
+          </ThemedText>
+        </View>
+      </ThemedView>
+    );
+  }
+
+  if (isError) {
+    return (
+      <ThemedView style={styles.container}>
+        <View style={[styles.loadingContainer, { paddingTop: headerHeight + Spacing.xl }]}>
+          <ThemedText type="h2" style={styles.errorTitle}>
+            Analysis Failed
+          </ThemedText>
+          <ThemedText type="body" style={[styles.errorText, { color: theme.textSecondary }]}>
+            Unable to analyze this topic. Please try again.
+          </ThemedText>
+          <Button onPress={handleTryAnother} style={styles.retryButton}>
+            Try Another Topic
+          </Button>
+        </View>
+      </ThemedView>
+    );
+  }
 
   return (
     <ThemedView style={styles.container}>
@@ -116,89 +172,72 @@ export default function ResultsScreen() {
         </ThemedText>
 
         <SectionCard title="Prelims Priority Map">
-          <View style={styles.prioritySection}>
-            <ThemedText
-              type="h3"
-              style={[styles.priorityTitle, { color: theme.accent }]}
-            >
-              High Priority
-            </ThemedText>
-            <BulletPoint
-              text="Point 1 placeholder text"
-              color={theme.accent}
-            />
-            <BulletPoint
-              text="Point 2 placeholder text"
-              color={theme.accent}
-            />
-            <BulletPoint
-              text="Point 3 placeholder text"
-              color={theme.accent}
-            />
-          </View>
+          {data?.high_priority && data.high_priority.length > 0 ? (
+            <View style={styles.prioritySection}>
+              <ThemedText
+                type="h3"
+                style={[styles.priorityTitle, { color: theme.accent }]}
+              >
+                High Priority
+              </ThemedText>
+              {data.high_priority.map((point, index) => (
+                <BulletPoint key={index} text={point} color={theme.accent} />
+              ))}
+            </View>
+          ) : null}
 
-          <View style={styles.prioritySection}>
-            <ThemedText
-              type="h3"
-              style={[styles.priorityTitle, { color: theme.primary }]}
-            >
-              Medium Priority
-            </ThemedText>
-            <BulletPoint
-              text="Point 1 placeholder text"
-              color={theme.primary}
-            />
-            <BulletPoint
-              text="Point 2 placeholder text"
-              color={theme.primary}
-            />
-          </View>
+          {data?.medium_priority && data.medium_priority.length > 0 ? (
+            <View style={styles.prioritySection}>
+              <ThemedText
+                type="h3"
+                style={[styles.priorityTitle, { color: theme.primary }]}
+              >
+                Medium Priority
+              </ThemedText>
+              {data.medium_priority.map((point, index) => (
+                <BulletPoint key={index} text={point} color={theme.primary} />
+              ))}
+            </View>
+          ) : null}
 
-          <View style={styles.prioritySection}>
-            <ThemedText
-              type="h3"
-              style={[styles.priorityTitle, { color: theme.textSecondary }]}
-            >
-              Low Priority / Can Skip
-            </ThemedText>
-            <BulletPoint
-              text="Point 1 placeholder text"
-              color={theme.textSecondary}
-            />
-          </View>
+          {data?.low_priority && data.low_priority.length > 0 ? (
+            <View style={styles.prioritySection}>
+              <ThemedText
+                type="h3"
+                style={[styles.priorityTitle, { color: theme.textSecondary }]}
+              >
+                Low Priority / Can Skip
+              </ThemedText>
+              {data.low_priority.map((point, index) => (
+                <BulletPoint key={index} text={point} color={theme.textSecondary} />
+              ))}
+            </View>
+          ) : null}
         </SectionCard>
 
-        <SectionCard title="What's missing but important">
-          <BulletPoint text="Missing point 1 placeholder text" />
-          <BulletPoint text="Missing point 2 placeholder text" />
-          <BulletPoint text="Missing point 3 placeholder text" />
-        </SectionCard>
+        {data?.missing_but_important && data.missing_but_important.length > 0 ? (
+          <SectionCard title="What's missing but important">
+            {data.missing_but_important.map((point, index) => (
+              <BulletPoint key={index} text={point} />
+            ))}
+          </SectionCard>
+        ) : null}
 
-        <SectionCard title="Previously asked questions">
-          <MCQQuestion
-            questionNumber={1}
-            question="Sample question placeholder text goes here?"
-            options={[
-              "Option A placeholder",
-              "Option B placeholder",
-              "Option C placeholder",
-              "Option D placeholder",
-            ]}
-            correctAnswer="A"
-          />
-          <View style={styles.mcqSpacer} />
-          <MCQQuestion
-            questionNumber={2}
-            question="Another sample question placeholder text?"
-            options={[
-              "Option A placeholder",
-              "Option B placeholder",
-              "Option C placeholder",
-              "Option D placeholder",
-            ]}
-            correctAnswer="B"
-          />
-        </SectionCard>
+        {data?.pyqs && data.pyqs.length > 0 ? (
+          <SectionCard title="Sample Questions">
+            {data.pyqs.map((pyq, index) => (
+              <View key={index}>
+                {index > 0 ? <View style={styles.mcqSpacer} /> : null}
+                <MCQQuestion
+                  questionNumber={index + 1}
+                  question={pyq.question}
+                  options={pyq.options}
+                  correctAnswer={pyq.answer}
+                />
+              </View>
+            ))}
+          </SectionCard>
+        ) : null}
 
         <Button onPress={handleTryAnother} style={styles.tryAnotherButton}>
           Try another topic
@@ -214,6 +253,27 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: Spacing.lg,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: Spacing.xl,
+  },
+  loadingText: {
+    marginTop: Spacing.lg,
+    textAlign: "center",
+  },
+  errorTitle: {
+    marginBottom: Spacing.md,
+    textAlign: "center",
+  },
+  errorText: {
+    textAlign: "center",
+    marginBottom: Spacing.xl,
+  },
+  retryButton: {
+    borderRadius: BorderRadius.sm,
   },
   topicTitle: {
     marginBottom: Spacing.xl,
