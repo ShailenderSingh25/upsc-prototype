@@ -1,19 +1,29 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import Home from "../screens/Home";
+import HomeScreen from "../screens/HomeScreen";
+import ResultsScreen from "../screens/ResultsScreen";
+import { useScreenOptions } from "@/hooks/useScreenOptions";
 
 export type RootStackParamList = {
   Home: undefined;
+  Results: { topic: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootStackNavigator() {
+  const screenOptions = useScreenOptions();
+
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={screenOptions}>
       <Stack.Screen
         name="Home"
-        component={Home}
+        component={HomeScreen}
         options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="Results"
+        component={ResultsScreen}
+        options={{ headerTitle: "Analysis" }}
       />
     </Stack.Navigator>
   );
