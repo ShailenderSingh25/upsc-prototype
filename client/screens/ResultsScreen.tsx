@@ -124,15 +124,15 @@ export default function ResultsScreen() {
               High Priority
             </ThemedText>
             <BulletPoint
-              text="Key dates and timeline of implementation"
+              text="Point 1 placeholder text"
               color={theme.accent}
             />
             <BulletPoint
-              text="Main features and provisions"
+              text="Point 2 placeholder text"
               color={theme.accent}
             />
             <BulletPoint
-              text="Impact on revenue collection system"
+              text="Point 3 placeholder text"
               color={theme.accent}
             />
           </View>
@@ -145,11 +145,11 @@ export default function ResultsScreen() {
               Medium Priority
             </ThemedText>
             <BulletPoint
-              text="Comparison with other land revenue systems"
+              text="Point 1 placeholder text"
               color={theme.primary}
             />
             <BulletPoint
-              text="Regional variations in implementation"
+              text="Point 2 placeholder text"
               color={theme.primary}
             />
           </View>
@@ -162,39 +162,39 @@ export default function ResultsScreen() {
               Low Priority / Can Skip
             </ThemedText>
             <BulletPoint
-              text="Detailed administrative procedures"
+              text="Point 1 placeholder text"
               color={theme.textSecondary}
             />
           </View>
         </SectionCard>
 
         <SectionCard title="What's missing but important">
-          <BulletPoint text="Connection with Ryotwari and Mahalwari systems" />
-          <BulletPoint text="Role of Lord Cornwallis and the Charter Act context" />
-          <BulletPoint text="Long-term socio-economic consequences" />
+          <BulletPoint text="Missing point 1 placeholder text" />
+          <BulletPoint text="Missing point 2 placeholder text" />
+          <BulletPoint text="Missing point 3 placeholder text" />
         </SectionCard>
 
         <SectionCard title="Previously asked questions">
           <MCQQuestion
             questionNumber={1}
-            question="With reference to the land revenue system in British India, which of the following statements is/are correct?"
+            question="Sample question placeholder text goes here?"
             options={[
-              "Permanent Settlement fixed the land revenue in perpetuity",
-              "It was introduced by Lord Wellesley",
-              "Zamindars became owners of the land",
-              "Revenue demand was revised every year",
+              "Option A placeholder",
+              "Option B placeholder",
+              "Option C placeholder",
+              "Option D placeholder",
             ]}
-            correctAnswer="A and C"
+            correctAnswer="A"
           />
           <View style={styles.mcqSpacer} />
           <MCQQuestion
             questionNumber={2}
-            question="The main objective of introducing the Permanent Settlement was to:"
+            question="Another sample question placeholder text?"
             options={[
-              "Increase agricultural production",
-              "Create a loyal class of landlords",
-              "Protect the rights of peasants",
-              "Reduce the burden of revenue collection",
+              "Option A placeholder",
+              "Option B placeholder",
+              "Option C placeholder",
+              "Option D placeholder",
             ]}
             correctAnswer="B"
           />
