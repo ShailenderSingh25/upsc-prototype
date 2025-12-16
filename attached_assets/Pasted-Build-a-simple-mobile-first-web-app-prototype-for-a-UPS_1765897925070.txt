@@ -1,0 +1,87 @@
+Build a simple mobile-first web app prototype for a UPSC Prelims study assistant.
+
+IMPORTANT:
+- This is ONLY a UX / flow prototype.
+
+- Use static placeholder content everywhere.
+- Focus on clean layout, clarity, and navigation.
+
+APP STRUCTURE:
+
+SCREEN 1: Home / Input Screen
+- A clean header with app name (placeholder name is fine).
+- A large search bar in the center with placeholder text:
+  "What topic did you study today?"
+- Below the search bar, show example suggestion chips:
+  - Permanent Settlement
+  - Fundamental Rights
+  - Indian Monsoon
+  - Buddhism – Doctrines
+please note the above four topics are examples only  
+- A button below the search bar:
+  "Analyse for Prelims"
+- Below the button, add a small optional action:
+  "Add photo of notes (optional)"
+  (This button does nothing for now.)
+
+When the user clicks "Analyse for Prelims", navigate to Screen 2.
+Pass the topic text to the next screen.
+
+---
+
+SCREEN 2: Results Screen
+- Show the selected topic as a heading at the top.
+- Below it, show three clearly separated sections.
+
+SECTION 1: Priority Map
+Title: "Prelims Priority Map"
+
+Subsections with placeholder bullets:
+- High Priority
+  - Placeholder point
+ Placeholder point
+  - Placeholder point
+
+- Medium Priority
+  - Placeholder point
+  - Placeholder point
+
+- Low Priority / Can Skip
+  - Placeholder point
+
+---
+
+SECTION 2: What’s Missing but Important
+Title: "What’s missing but important"
+
+- Show 2–3 placeholder bullet points
+- Keep text short and neutral
+
+---
+
+SECTION 3: PYQ-style Questions
+Title: "Previously asked questions" 
+
+- Show 2 placeholder multiple-choice questions
+- Each question should have:
+  - Question text
+  - Options A, B, C, D
+  - A placeholder "Correct answer" line
+
+---
+
+BOTTOM ACTIONS:
+- Button: "Try another topic" → navigates back to Screen 1
+
+
+DESIGN GUIDELINES:
+- Mobile-first layout
+- Simple fonts
+- No heavy colors
+- Clear spacing between sections
+- Looks like a serious exam-prep tool, not a playful app
+
+DELIVERABLE:
+- A working clickable prototype with two screens
+- Clean navigation
+
