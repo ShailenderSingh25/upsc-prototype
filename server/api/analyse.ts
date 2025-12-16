@@ -1,32 +1,18 @@
-import type { Request } from "express";
+import type { Request, Response } from "express";
 import OpenAI from "openai";
 
-/**
- * OpenAI client
- * Uses OPENAI_API_KEY from Replit → Secrets
- */
 const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY!,
+  apiKey: process.env.OPENAI_API_KEY,
 });
 
-/**
- * POST /server/api/analyse
- * Body: { topic: string }
- */
-export async function POST(req: Request) {
+export async function analyseHandler(req: Request, res: Response) {
   try {
-    // 1. Read request body
-    const body = await req.json();
-    const topic = body.topic;
+    const { topic } = req.body;
 
     if (!topic) {
-      return new Response(
-        JSON.stringify({ error: "Topic is required" }),
-        { status: 400 }
-      );
+      return res.status(400).json({ error: "Topic is required" });
     }
 
-    // 2. Prompt
     const prompt = `
 You are a UPSC Prelims expert.
 
@@ -34,44 +20,44 @@ Analyse the topic: "${topic}"
 
 Return STRICT JSON in this format only:
 {
-  "high_priority": [],
-  "medium_priority": [],
-  "low_priority": [],
-  "missing_but_important": [],
+  "high_priority": ["point 1", "point 2", "point 3"],
+  "medium_priority": ["point 1", "point 2"],
+  "low_priority": ["point 1"],
+  "missing_but_important": ["missing 1", "missing 2", "missing 3"],
   "pyqs": [
     {
-      "question": "",
-      "options": ["A", "B", "C", "D"],
-      "answer": ""
+      "question": "Sample question?",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "answer": "A"
+    },
+    {
+      "question": "Another question?",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "answer": "B"
     }
   ]
 }
 
 Facts must be historically accurate.
-No extra text.
+No extra text, only valid JSON.
 `;
 
-    // 3. Call OpenAI
-    const response = await client.responses.create({
-      model: "gpt-4.1-mini",
-      input: prompt,
+    const completion = await client.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [
+        { role: "system", content: "You are a UPSC Prelims expert. Return only valid JSON." },
+        { role: "user", content: prompt }
+      ],
+      response_format: { type: "json_object" },
     });
 
-    // 4. Extract & parse model output
-    const text = response.output_text;
+    const text = completion.choices[0]?.message?.content || "{}";
     const parsed = JSON.parse(text);
 
-    // 5. Return clean JSON to frontend
-    return new Response(
-      JSON.stringify(parsed),
-      { status: 200 }
-    );
+    return res.status(200).json(parsed);
 
   } catch (error) {
-    console.error(error);
-    return new Response(
-      JSON.stringify({ error: "AI analysis failed" }),
-      { status: 500 }
-    );
+    console.error("OpenAI API Error:", error);
+    return res.status(500).json({ error: "AI analysis failed" });
   }
 }
