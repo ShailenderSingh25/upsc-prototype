@@ -14,34 +14,75 @@ export async function analyseHandler(req: Request, res: Response) {
     }
 
     const prompt = `
-You are a UPSC Prelims expert.
+    You are a senior UPSC Prelims examiner, historian, and question-setter.
 
-Analyse the topic: "${topic}"
+    Analyse the topic: "${topic}"
 
-Return STRICT JSON in this format only:
-{
-  "high_priority": ["point 1", "point 2", "point 3"],
-  "medium_priority": ["point 1", "point 2"],
-  "low_priority": ["point 1"],
-  "missing_but_important": ["missing 1", "missing 2", "missing 3"],
-  "pyqs": [
+    Your task is NOT to summarise history.
+    Your task is to extract EXAMINABLE DEPTH that differentiates serious aspirants from average ones.
+
+    Follow these rules strictly:
+
+    GENERAL RULES:
+    - Each bullet must be a COMPLETE, PRECISE fact (not vague phrases).
+    - Prefer cause–effect, decline/reasoning, uniqueness, exceptions, first/last, comparison angles.
+    - Avoid narrative language. Think like an examiner, not a teacher.
+    - Where possible, hint at how a fact can be converted into an MCQ trap.
+
+    HIGH PRIORITY (8–12 points):
+    - Only facts with high UPSC Prelims probability.
+    - Include:
+      • administrative changes
+      • political consequences
+      • economic/fiscal implications
+      • cultural or institutional significance (only if examinable)
+    - Focus on WHY the topic matters, not just WHAT happened.
+
+    MEDIUM PRIORITY (6–10 points):
+    - Supporting but examinable details.
+    - Context that helps eliminate options in MCQs.
+    - Lesser-known but factual details often used as distractors.
+
+    LOW PRIORITY / CAN SKIP (3–6 points):
+    - Information that is correct but rarely asked directly.
+    - Succession trivia, generic character descriptions, narrative facts.
+
+    WHAT’S MISSING BUT IMPORTANT (5–8 points):
+    - Angles aspirants usually ignore.
+    - Cross-linkages with:
+      • polity
+      • economy
+      • culture
+      • governance
+    - Common UPSC traps or commonly confused facts.
+
+    PYQs:
+    - Create 3–5 UPSC-style MCQs.
+    - Use statement-based or match-the-following format.
+    - Options must be close, overlapping, and confusing.
+    - Clearly mark the correct option (A/B/C/D).
+    - Questions should test analytical understanding, not memory alone.
+
+    Return STRICT JSON ONLY in the format below.
+    Do NOT add explanations outside JSON.
+
     {
-      "question": "Sample question?",
-      "options": ["Option A", "Option B", "Option C", "Option D"],
-      "answer": "A"
-    },
-    {
-      "question": "Another question?",
-      "options": ["Option A", "Option B", "Option C", "Option D"],
-      "answer": "B"
+      "high_priority": [],
+      "medium_priority": [],
+      "low_priority": [],
+      "missing_but_important": [],
+      "pyqs": [
+        {
+          "question": "",
+          "options": ["A", "B", "C", "D"],
+          "answer": ""
+        }
+      ]
     }
-  ]
-}
 
-Facts must be historically accurate.
-No extra text, only valid JSON.
-`;
-
+    All facts must be historically accurate.
+    If unsure about a fact, OMIT it.
+    `;
     const completion = await client.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [

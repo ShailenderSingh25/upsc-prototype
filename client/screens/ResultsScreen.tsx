@@ -1,10 +1,10 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { View, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -12,7 +12,8 @@ import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
-import { getApiUrl, apiRequest } from "@/lib/query-client";
+import { apiRequest } from "@/lib/query-client";
+import { useAuth } from "@/contexts/AuthContext";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, "Results">;
 type ResultsRouteProp = RouteProp<RootStackParamList, "Results">;
@@ -108,6 +109,9 @@ export default function ResultsScreen() {
   const route = useRoute<ResultsRouteProp>();
   const { theme } = useTheme();
   const { topic } = route.params;
+  const { user, token } = useAuth();
+  const queryClient = useQueryClient();
+  const hasSaved = useRef(false);
 
   const { data, isLoading, isError } = useQuery<AnalysisData>({
     queryKey: ["/api/analyse", topic],
@@ -119,6 +123,17 @@ export default function ResultsScreen() {
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
+
+  useEffect(() => {
+    if (data && user && token && !hasSaved.current) {
+      hasSaved.current = true;
+      apiRequest("POST", "/api/topics", { topic, analysisData: data }, token)
+        .then(() => {
+          queryClient.invalidateQueries({ queryKey: ["/api/topics", user.id] });
+        })
+        .catch(console.error);
+    }
+  }, [data, user, token, topic, queryClient]);
 
   const handleTryAnother = () => {
     navigation.navigate("Home");
