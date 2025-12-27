@@ -14,28 +14,28 @@ export async function signupHandler(req: Request, res: Response) {
   try {
     const parsed = signupSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ 
-        error: fromZodError(parsed.error).message 
+      return res.status(400).json({
+        error: fromZodError(parsed.error).message,
       });
     }
 
     const { identifier, password } = parsed.data;
-    
+
     const existingUser = await storage.getUserByIdentifier(identifier);
     if (existingUser) {
-      return res.status(400).json({ 
-        error: "An account with this email or phone already exists" 
+      return res.status(400).json({
+        error: "An account with this email or phone already exists",
       });
     }
 
     const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
-    
+
     const email = isEmail(identifier) ? identifier : null;
     const phone = !isEmail(identifier) ? identifier : null;
-    
+
     const user = await storage.createUser(email, phone, hashedPassword);
     const session = await storage.createSession(user.id);
-    
+
     res.status(201).json({
       user: {
         id: user.id,
@@ -52,42 +52,45 @@ export async function signupHandler(req: Request, res: Response) {
 
 export async function loginHandler(req: Request, res: Response) {
   try {
+    console.log("➡️ LOGIN HIT", req.body);
+
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ 
-        error: fromZodError(parsed.error).message 
+      return res.status(400).json({
+        error: fromZodError(parsed.error).message,
       });
     }
 
     const { identifier, password } = parsed.data;
-    
+
     const user = await storage.getUserByIdentifier(identifier);
     if (!user) {
-      return res.status(401).json({ 
-        error: "Invalid email/phone or password" 
+      return res.status(401).json({
+        error: "Invalid email/phone or password",
       });
     }
 
-    const isValidPassword = await bcrypt.compare(password, user.password);
-    if (!isValidPassword) {
-      return res.status(401).json({ 
-        error: "Invalid email/phone or password" 
+    const match = await bcrypt.compare(password, user.passwordHash);
+    if (!match) {
+      return res.status(401).json({
+        error: "Invalid email/phone or password",
       });
     }
 
-    const session = await storage.createSession(user.id);
-
-    res.json({
+    // ✅ SUCCESS RESPONSE (THIS WAS MISSING)
+    return res.status(200).json({
+      success: true,
       user: {
         id: user.id,
         email: user.email,
         phone: user.phone,
       },
-      token: session.token,
     });
-  } catch (error) {
-    console.error("Login error:", error);
-    res.status(500).json({ error: "Failed to login" });
+  } catch (err) {
+    console.error("❌ LOGIN ERROR", err);
+    return res.status(500).json({
+      error: "Login failed",
+    });
   }
 }
 

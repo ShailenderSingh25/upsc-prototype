@@ -1,10 +1,14 @@
 import express from "express";
 import type { Request, Response, NextFunction } from "express";
-import { registerRoutes } from "./routes";
+import { registerRoutes } from "./routes.js";
 import * as fs from "fs";
 import * as path from "path";
 
 const app = express();
+app.get("/health", (_req, res) => {
+  res.status(200).send("OK");
+});
+
 const log = console.log;
 
 declare module "http" {
@@ -227,7 +231,7 @@ function setupErrorHandler(app: express.Application) {
 
   setupErrorHandler(app);
 
-  const port = parseInt(process.env.PORT || "5000", 10);
+  const port = parseInt(process.env.PORT || "3000", 10);
   server.listen(
     {
       port,

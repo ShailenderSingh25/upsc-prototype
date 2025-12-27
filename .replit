@@ -7,7 +7,7 @@ channel = "stable-24_05"
 [deployment]
 deploymentTarget = "cloudrun"
 build = ["sh", "-c", "npm run expo:static:build && npm run server:build"]
-run = ["npm", "run", "server:prod"]
+run = ["npm", "run", "server:dev"]
 
 [[ports]]
 localPort = 5000
@@ -44,4 +44,3 @@ task = "shell.exec"
 args = "npm run all:dev"
 waitForPort = 8081
 ensurePreviewReachable = "/status"
-

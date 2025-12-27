@@ -19,6 +19,9 @@
     "production": {
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://YOUR_REPLIT_APP_URL_HERE.replit.app"
       }
     }
   },
