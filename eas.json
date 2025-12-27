@@ -21,7 +21,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://YOUR_REPLIT_APP_URL_HERE.replit.app"
+        "EXPO_PUBLIC_API_URL": "https://ups-prototype--shailenders690.replit.app"
       }
     }
   },

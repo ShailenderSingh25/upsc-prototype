@@ -12,7 +12,7 @@ export function getApiUrl(): string {
   if (domain) {
     return `https://${domain}`;
   }
-  return "https://prelims-prep-upsc.replit.app";
+  return "https://ups-prototype--shailenders690.replit.app";
 }
 
 async function throwIfResNotOk(res: Response) {
